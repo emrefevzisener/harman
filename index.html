@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Harman</title>
-<meta name="description" content="YouTube, Spotify, SoundCloud, radyo ve kendi dosyaların tek kitaplıkta.">
+<meta name="description" content="Günlük dünya listeleri, radyolar, YouTube ve Spotify tek uygulamada.">
 <!-- YouTube oynatıcısı sitenin adresini görmek ister; bu satır silinirse "Hata 153" çıkar. -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#1f3f9c">
@@ -31,12 +31,16 @@
   <symbol id="i-lib" viewBox="0 0 24 24"><path d="M5 5v14M10 5v14M14.500 6l4 13" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
   <symbol id="i-find" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m15.500 15.500 4 4"/></g></symbol>
   <symbol id="i-set" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/></g></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.500 12 5l8 6.500V19h-5.500v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M6 19v-6M12 19V5M18 19v-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
 </svg>
 
 <nav aria-label="Bölümler">
   <strong class="brand">Harman</strong>
+  <a href="#ana"><svg><use href="#i-home"/></svg>Ana sayfa</a>
+  <a href="#listeler"><svg><use href="#i-chart"/></svg>İlk 50</a>
+  <a href="#ara"><svg><use href="#i-find"/></svg>Ara</a>
   <a href="#kitaplik"><svg><use href="#i-lib"/></svg>Kitaplık</a>
-  <a href="#kesfet"><svg><use href="#i-find"/></svg>Keşfet</a>
   <a href="#ayarlar"><svg><use href="#i-set"/></svg>Ayarlar</a>
 </nav>
 
@@ -63,17 +67,11 @@
 </section>
 
 <main>
-  <section id="kitaplik" class="view">
+  <section id="ana" class="view">
     <header class="hero">
-      <h1>Bağlantıyı yapıştır, dinle.</h1>
-      <form id="addForm">
-        <label for="link">YouTube, Spotify, SoundCloud veya ses dosyası bağlantısı</label>
-        <div class="field">
-          <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…">
-          <button class="go">Ekle</button>
-        </div>
-        <p id="addMsg" role="status"></p>
-      </form>
+      <h1>Ne dinleyelim?</h1>
+      <div id="tastes" class="chips wrap" role="group" aria-label="Sevdiğin türler"></div>
+      <button id="mix" class="go big"><svg><use href="#i-play"/></svg>Karışık çal</button>
       <!-- Farklı kaynaklar tek oynatmada birleşiyor -->
       <svg class="flow" viewBox="0 0 640 150" aria-hidden="true" preserveAspectRatio="xMaxYMid meet">
         <g fill="none" stroke-width="22">
@@ -84,50 +82,92 @@
         <path d="M530 24v102l92-51z" fill="#fff"/>
       </svg>
     </header>
+    <div class="body wide" id="shelves"></div>
+  </section>
+
+  <section id="listeler" class="view" hidden>
+    <header class="hero slim">
+      <h1>Dünyanın listeleri</h1>
+      <div id="countries" class="chips" role="group" aria-label="Ülke"></div>
+    </header>
     <div class="body">
-      <div class="tools">
-        <input id="filter" type="search" placeholder="Kitaplıkta ara" aria-label="Kitaplıkta ara">
-        <label class="btn" for="files">Dosya ekle</label>
-        <input id="files" type="file" accept="audio/*,video/*" multiple class="vh">
-        <button id="newList" class="btn">Yeni liste</button>
-      </div>
-      <div id="chips" class="chips"></div>
-      <ul id="library" class="rows"></ul>
-      <div id="empty" class="empty" hidden>
-        <h2>Kitaplığın boş</h2>
-        <p>Yukarıya bir bağlantı yapıştır ya da hemen bir radyo aç:</p>
-        <div class="chips" id="quick"></div>
-      </div>
+      <div id="chartHead" class="charthead"></div>
+      <ol id="chart" class="rows"></ol>
     </div>
   </section>
 
-  <section id="kesfet" class="view" hidden>
+  <section id="ara" class="view" hidden>
     <header class="hero slim">
-      <h1>Keşfet</h1>
-      <div class="chips" id="sources" role="group" aria-label="Kaynak"></div>
+      <h1>Ara</h1>
       <form id="findForm">
         <div class="field">
-          <input id="q" type="search" aria-label="Ara" autocomplete="off">
+          <input id="q" type="search" aria-label="Şarkı, sanatçı, radyo ya da bağlantı" placeholder="Şarkı, sanatçı, radyo…" autocomplete="off">
           <button class="go">Ara</button>
         </div>
       </form>
     </header>
     <div class="body">
-      <div id="hints" class="chips"></div>
       <p id="findMsg" role="status"></p>
-      <ul id="results" class="rows"></ul>
+      <div id="results"></div>
+      <div id="ideas"></div>
+    </div>
+  </section>
+
+  <section id="kitaplik" class="view" hidden>
+    <header class="hero slim"><h1>Kitaplık</h1></header>
+    <div class="body">
+      <div class="tools">
+        <input id="filter" type="search" placeholder="Kitaplıkta ara" aria-label="Kitaplıkta ara">
+        <label class="btn" for="files">Dosya ekle</label>
+        <input id="files" type="file" accept="audio/*,video/*" multiple class="vh">
+        <button id="newList" class="btn">Yeni çalma listesi</button>
+      </div>
+      <p id="addMsg" role="status"></p>
+      <div id="chips" class="chips"></div>
+      <div id="listHead" class="charthead"></div>
+      <ul id="library" class="rows"></ul>
+      <div id="empty" class="empty" hidden>
+        <h2>Kitaplığın boş</h2>
+        <p>İlk 50 listelerinden şarkı seçip kendi çalma listeni hazırla, burada toplanır.</p>
+        <p><a class="btn strong" href="#listeler">Şarkı seç</a></p>
+      </div>
     </div>
   </section>
 
   <section id="ayarlar" class="view" hidden>
     <header class="hero slim"><h1>Ayarlar</h1></header>
     <div class="body prose">
+      <h2>Spotify Premium</h2>
+      <div id="spOn" hidden>
+        <p>Spotify bağlı. Telefonda müzik Spotify uygulamasında, bilgisayarda Harman'ın içinde tam çalar.</p>
+        <button id="spOut" class="btn">Bağlantıyı kes</button>
+      </div>
+      <div id="spOff">
+        <p>Bağlayınca liste ve aramadaki şarkılar tam çalar, telefonda ekran kapansa da sürer. Spotify bunun için bir kez şu kaydı ister:</p>
+        <ol>
+          <li><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify geliştirici sayfasında</a> Premium hesabınla giriş yapıp <b>Create app</b>'e bas. Ad ve açıklamaya Harman yaz.</li>
+          <li><b>Redirect URI</b> kutusuna şu adresi ekle:
+            <span class="copy"><code id="redirect"></code><button id="copyUri" class="btn" type="button">Kopyala</button></span></li>
+          <li><b>Web API</b> ve <b>Web Playback SDK</b> kutularını işaretleyip kaydet.</li>
+          <li>Oluşan <b>Client ID</b>'yi buraya yapıştır:</li>
+        </ol>
+        <div class="field plain">
+          <input id="spId" type="text" autocomplete="off" spellcheck="false" aria-label="Spotify Client ID" placeholder="Client ID">
+          <button id="spIn" class="btn strong">Bağlan</button>
+        </div>
+      </div>
+      <p id="spMsg" role="status"></p>
+
+      <h2>YouTube Premium</h2>
+      <p>YouTube, Premium üyeliğini başka uygulamalara bağlatmaz. Üyeysen bunu aç: seçtiğin video telefonda YouTube Music uygulamasında açılır, orada reklamsız ve ekran kapalıyken çalar.</p>
+      <label class="switch"><input id="ytApp" type="checkbox">Telefonda YouTube Music'te aç</label>
+
       <h2>Bu cihaza kur</h2>
       <p id="installText"></p>
       <button id="install" class="btn strong" hidden>Uygulamayı kur</button>
 
       <h2>Cihazlar arasında taşı</h2>
-      <p>Kitaplık bu cihazda saklanır. Yedeği dışa aktarıp diğer cihazında içe aktar. Eklediğin ses dosyaları yedeğe girmez.</p>
+      <p>Kitaplık bu cihazda saklanır. Yedeği dışa aktarıp diğer cihazında içe aktar. Eklediğin ses dosyaları ve Spotify girişin yedeğe girmez.</p>
       <div class="tools">
         <button id="export" class="btn">Yedeği dışa aktar</button>
         <label class="btn" for="import">Yedeği içe aktar</label>
@@ -135,20 +175,26 @@
       </div>
       <p id="backupMsg" role="status"></p>
 
-      <h2>Uygulama içinde YouTube araması</h2>
-      <p>İsteğe bağlıdır. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>'dan ücretsiz bir “YouTube Data API v3” anahtarı al ve anahtarı yalnızca bu sitenin adresiyle sınırla. Anahtar sadece bu cihazda tutulur, yedeğe yazılmaz.</p>
+      <h2>YouTube'da uygulama içinden arama</h2>
+      <p>İsteğe bağlıdır. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>'dan ücretsiz bir “YouTube Data API v3” anahtarı al ve anahtarı yalnızca bu sitenin adresiyle sınırla. Listelerdeki her şarkının videosunu da bulur.</p>
       <div class="field plain">
         <input id="ytKey" type="password" autocomplete="off" aria-label="YouTube API anahtarı" placeholder="API anahtarı">
         <button id="saveKey" class="btn">Kaydet</button>
       </div>
       <p id="keyMsg" role="status"></p>
 
-      <h2>Neyi yapar, neyi yapmaz</h2>
+      <h2>Ses kalitesi</h2>
       <ul>
-        <li>YouTube ve Spotify kendi resmî oynatıcılarıyla çalar; reklamları ve hesap kuralları aynen geçerlidir.</li>
-        <li>Spotify'da tam parça için aynı tarayıcıda Spotify hesabına giriş gerekir; aksi hâlde kısa önizleme çalar.</li>
-        <li>Radyo, sesli kitap ve kendi dosyaların ekran kapalıyken de çalabilir. YouTube arka planda durabilir.</li>
-        <li>İndirme, reklam engelleme veya Premium özelliklerini açma yoktur.</li>
+        <li><b>Spotify, telefon:</b> Spotify uygulamasında <b>Ayarlar → Ses kalitesi</b>'nden “Çok yüksek” ya da “Kayıpsız”ı seç. Harman o ayarla çalar.</li>
+        <li><b>Spotify, bilgisayar:</b> Harman içinde 256 kb/sn çalar. Kayıpsız ses için bilgisayardaki Spotify uygulaması gerekir.</li>
+        <li><b>YouTube:</b> kaliteyi YouTube bağlantı hızına göre kendisi seçer.</li>
+        <li><b>Radyo:</b> Harman en az 128 kb/sn yayınları öne alır.</li>
+      </ul>
+
+      <h2>Ekran kapalıyken ne çalar?</h2>
+      <ul>
+        <li><b>Çalar:</b> radyolar, Audius şarkıları, sesli kitaplar, kendi dosyaların ve bağlı Spotify Premium.</li>
+        <li><b>Durur:</b> uygulama içindeki YouTube videoları. YouTube arka planda çalmayı Premium üyelerine, kendi uygulamasında veriyor.</li>
       </ul>
     </div>
   </section>
@@ -159,7 +205,7 @@
     <h2 id="edHead">Düzenle</h2>
     <label for="edTitle">Ad</label>
     <input id="edTitle" type="text">
-    <fieldset id="edLists"><legend>Listeler</legend></fieldset>
+    <fieldset id="edLists"><legend>Çalma listeleri</legend></fieldset>
     <div class="tools">
       <button class="btn strong" value="save">Kaydet</button>
       <button class="btn" value="cancel">Vazgeç</button>
@@ -170,7 +216,7 @@
 
 <dialog id="lister" aria-labelledby="liHead">
   <form method="dialog">
-    <h2 id="liHead">Yeni liste</h2>
+    <h2 id="liHead">Yeni çalma listesi</h2>
     <label for="liName">Liste adı</label>
     <input id="liName" type="text" maxlength="40">
     <div class="tools">
@@ -181,7 +227,30 @@
   </form>
 </dialog>
 
+<dialog id="picker" aria-labelledby="piHead">
+  <form method="dialog">
+    <h2 id="piHead">Çalma listesine ekle</h2>
+    <p id="piWhat"></p>
+    <div id="piLists"></div>
+    <label for="piName">Yeni çalma listesi</label>
+    <div class="field plain"><input id="piName" type="text" maxlength="40" placeholder="Liste adı"><button class="btn strong" value="new">Oluştur</button></div>
+    <div class="tools"><button class="btn" value="library">Yalnızca kitaplığa ekle</button><button class="btn" value="cancel">Vazgeç</button></div>
+  </form>
+</dialog>
+
+<!-- Seçim çubuğu: Dünya ve Türkiye arasında gezerken seçilenler kalır -->
+<div id="pickbar" hidden>
+  <b id="pickCount"></b>
+  <button id="pickAdd" class="go">Listeye ekle</button>
+  <button id="pickEnd" class="ib" aria-label="Seçimi bırak"><svg><use href="#i-close"/></svg></button>
+</div>
+<p id="toast" role="status" hidden></p>
+
 <audio id="audio" preload="none"></audio>
+<script src="util.js"></script>
+<script src="sources.js"></script>
+<script src="spotify.js"></script>
+<script src="player.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

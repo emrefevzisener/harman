@@ -1,0 +1,36 @@
+name: Günlük listeler
+
+on:
+  schedule:
+    - cron: '23 3 * * *'      # her gün 06:23 (Türkiye)
+  workflow_dispatch:          # Actions sekmesinden elle de çalıştırılabilir
+  push:
+    branches: [main]
+    paths: ['.github/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gunluk
+  cancel-in-progress: true
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Listeleri indir ve "veri" dalına yaz
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone --quiet --depth 1 --branch main "$URL" kaynak
+          mkdir veri
+          node kaynak/.github/gunluk.mjs veri/charts.json "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/veri/charts.json"
+          cd veri
+          git init --quiet -b veri
+          git add charts.json
+          git -c user.name="gunluk-listeler" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Günlük listeler"
+          git push --quiet --force "$URL" veri

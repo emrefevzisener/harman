@@ -1,7 +1,7 @@
 /* Uygulamanın kendi dosyalarını saklar: internet yokken de açılır, dosyaların çalar.
    Önce ağa bakar, bu yüzden yeni sürüm yüklediğinde kullanıcılar hemen alır. */
-const CACHE = 'harman-1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'onest-latin.woff2', 'onest-latin-ext.woff2'];
+const CACHE = 'harman-3';
+const SHELL = ['./', 'index.html', 'style.css', 'util.js', 'sources.js', 'spotify.js', 'player.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'onest-latin.woff2', 'onest-latin-ext.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

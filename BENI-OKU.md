@@ -1,46 +1,40 @@
 # Harman
 
-YouTube, Spotify, SoundCloud, internet radyosu, sesli kitap ve kendi ses dosyaların için ortak kitaplık.
-Android, iPhone, Windows ve Mac'te aynı kod çalışır; mağaza gerekmez.
+Günlük dünya listeleri, internet radyosu, ücretsiz tam şarkılar, sesli kitaplar, YouTube ve Spotify tek uygulamada.
+Android, iPhone, Windows ve Mac'e aynı adresten kurulur.
 
-## Yayına alma (bir kez, bilgisayardan)
+## Yayına alma
 
-1. ZIP'i aç.
-2. github.com'da `harman` adında **Public** bir depo oluştur.
-3. **Add file → Upload files** ile klasörün *içindeki* tüm dosyaları sürükle, **Commit changes** de.
-4. **Settings → Pages → Branch: main → Save**.
-5. Birkaç dakika sonra adresin hazır: `https://KULLANICI-ADIN.github.io/harman/`
+1. Bu klasördeki her şeyi (gizli `.github` klasörü dahil) depoya yükle.
+2. **Settings → Pages → Branch: main → Save**
+3. **Actions** sekmesinde "Günlük listeler" görevini aç. Çalışmıyorsa **Run workflow** de.
+4. Adres: `https://KULLANICI-ADIN.github.io/harman/`
 
-Kitaplığın depoya gitmez, her cihazın kendisinde kalır.
+Görev her sabah 06:23'te çalışır ve ülke listelerini `veri` dalına yazar. GitHub, uzun süre hareketsiz kalan depolarda zamanlanmış görevleri durdurabilir; o zaman Actions sekmesinden yeniden aç.
+Görev hiç çalışmazsa uygulama yedek olarak iTunes satış listesini ve YouTube/Spotify'ın kendi listelerini gösterir.
 
-## Cihazlara kurma
+## Bir şarkıya basınca ne olur?
 
-| Cihaz | Yol |
-|---|---|
-| Android | Chrome'da aç → menü → **Uygulamayı yükle** |
-| iPhone / iPad | Safari'de aç → Paylaş → **Ana Ekrana Ekle** |
-| Windows | Edge veya Chrome'da aç → adres çubuğundaki **Yükle** |
-| Mac | Safari: Dosya → **Dock'a Ekle**, ya da Chrome'da **Yükle** |
+1. Spotify Premium bağlıysa şarkı orada tam çalar.
+2. Değilse videosu ülkenin YouTube ilk 100 listesinde aranır (YouTube anahtarı girildiyse tüm YouTube'da).
+3. Bulunamazsa 30 saniyelik önizleme çalar ve YouTube bağlantısı verilir.
 
-Android'de kurduktan sonra YouTube veya Spotify'da **Paylaş → Harman** diyerek doğrudan ekleyebilirsin.
+## Çalma listesi hazırlama
 
-## Bilgisayarda deneme
+1. **İlk 50** bölümünde **Çalma listesi hazırla**'ya bas.
+2. Şarkılara dokunup seç. Dünya, Türkiye ve diğer ülkeler arasında gezebilirsin, seçilenler kalır.
+3. **Listeye ekle**'ye bas, ad ver ya da var olan bir listeni seç.
 
-`index.html` dosyasına çift tıklamak YouTube için yetmez (Hata 153). Klasörde yerel sunucu aç:
+Listeni **Kitaplık**'ta çalar, karıştırır ve sıralarsın. Tek şarkı eklemek için yanındaki artı yeter.
 
-    python -m http.server 8080
+## Ekran kapalıyken
 
-Sonra `http://localhost:8080` adresine git.
-
-## Sınırlar
-
-- YouTube ve Spotify resmî oynatıcılarıyla çalar; reklam ve hesap kuralları geçerlidir.
-- Spotify'da tam parça için aynı tarayıcıda Spotify'a giriş gerekir. Safari'nin çerez koruması girişi gizleyip yalnızca önizleme çaldırabilir; o zaman "Kaynağında aç" düğmesini kullan.
-- Bazı YouTube videolarının sahipleri başka sitede oynatmayı kapatır.
-- YouTube, telefonda ekran kapanınca durabilir. Radyo, sesli kitap ve kendi dosyaların için bu sınır yoktur.
+- Çalar: radyo, Audius şarkıları, sesli kitaplar, kendi dosyaların, bağlı Spotify Premium (telefondaki Spotify uygulaması üzerinden).
+- Durur: uygulama içindeki YouTube. Premium üyeleri Ayarlar'dan "Telefonda YouTube Music'te aç"ı seçebilir.
 
 ## Dosyalar
 
-- `index.html` ekranlar, `style.css` görünüm, `app.js` bütün işleyiş (8 bölüm, açıklamalı)
-- `sw.js` çevrimdışı açılış, `manifest.webmanifest` kurulum bilgisi
+- `util.js` küçük araçlar, `sources.js` müzik kaynakları, `spotify.js` Premium bağlantısı, `player.js` oynatıcı, `app.js` ekranlar
+- `.github/gunluk.mjs` günlük liste görevi, `sw.js` çevrimdışı açılış
+- Bilgisayarda deneme: `python -m http.server 8080`, sonra `http://localhost:8080`
 - Yazı tipi: Onest (SIL Open Font License 1.1)
