@@ -1,6 +1,6 @@
 /* Uygulamanın kendi dosyalarını saklar: internet yokken de açılır, dosyaların çalar.
    Önce ağa bakar, bu yüzden yeni sürüm yüklediğinde kullanıcılar hemen alır. */
-const CACHE = 'harman-4';
+const CACHE = 'harman-5';
 const SHELL = ['./', 'index.html', 'style.css', 'ayar.js', 'util.js', 'sources.js', 'spotify.js', 'youtube.js', 'hls.min.js', 'player.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'onest-latin.woff2', 'onest-latin-ext.woff2'];
 
 self.addEventListener('install', e => {

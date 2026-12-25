@@ -96,7 +96,7 @@ for (const [cc, [id, name]] of Object.entries(SPOTIFY)) {
   } catch (e) { if (lists[cc] && old?.lists?.[cc]?.sp === id) lists[cc].sp = id; durum.spotify[cc] = 'sorulamadı: ' + e.message; }
 }
 // Radyo rehberi ayakta mı, uygulamanın kullandığı sorgularla kaç kanal geliyor?
-for (const s of ['de1', 'nl1', 'at1', 'all']) {
+for (const s of ['de1', 'at1', 'all']) {
   try {
     const q = cc => json(`https://${s}.api.radio-browser.info/json/stations/search?hidebroken=true&is_https=true&limit=100000&countrycode=${cc}`, 1);
     const [tr, de] = [await q('TR'), await q('DE')];

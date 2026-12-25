@@ -127,7 +127,7 @@ async function searchVideo(song) {              // YouTube hesabı ya da anahtar
 }
 
 /* ---------- Radyo (radio-browser.info: herkese açık dünya radyo rehberi) ---------- */
-const RADIO = ['de1', 'nl1', 'at1', 'all'].map(x => `https://${x}.api.radio-browser.info`);
+const RADIO = ['de1', 'at1', 'all'].map(x => `https://${x}.api.radio-browser.info`);
 let radioServer = 0;                          // çalışan sunucuda kal
 async function radioAPI(path) {
   let err;
