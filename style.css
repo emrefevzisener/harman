@@ -204,3 +204,23 @@ dialog .tools{margin-top:16px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #stage .t-song{background:var(--blue)}
 .charthead a:not(.btn){color:var(--link)}
+
+/* Radyo, YouTube Music, sıra değişimi */
+.hero{position:relative}
+.gear{position:absolute;inset:calc(18px + env(safe-area-inset-top)) 10px auto auto;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff}
+.on~main .gear{top:10px}
+.gear~h1{padding-inline-end:48px}
+.field.two select{height:52px;flex:1 1 42%;border:0;border-radius:12px;background:#fff;color:#121a38;padding:0 10px}
+.field.two input{flex:1 1 58%}
+.rank small{display:block;font-size:13px;font-weight:700;letter-spacing:0;line-height:1.2}
+.rank .up{color:light-dark(#0b6b4f,#7fe0bd)}.rank .down{color:var(--danger)}.rank .new{color:var(--link)}
+#radioMore{margin-top:16px}
+#radioMsg{color:var(--soft)}
+a.tile{text-decoration:none;color:inherit}
+.flag i svg{width:40px;height:40px}
+.prose details{margin:0 0 14px}
+.prose summary{padding-inline:0;border:0;color:var(--link)}
+.note{font-size:14px;color:var(--soft)}
+.wide-only{display:none!important}
+@media(min-width:1000px){.wide-only{display:flex!important}.gear{display:none}}
+#ytShelf:not(:empty){margin-top:22px}

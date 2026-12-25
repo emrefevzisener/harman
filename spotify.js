@@ -7,6 +7,7 @@ const spotify = {
   auth: store.get('sp'),          // { id, access, refresh, exp }
   device: null, sdk: null, uris: store.get('spUris', {}),
 
+  get id() { return store.get('spId', '') || (window.HARMAN_AYAR || {}).spotifyClientId || ''; },
   get on() { return !!(this.auth && this.auth.refresh); },
   get redirect() { return location.origin + location.pathname.replace(/index\.html$/, ''); },
 

@@ -21,8 +21,11 @@ function thumb(it) {
   return box;
 }
 const about = it => it.type === 'song' ? it.sub : [NAMES[it.type], KINDS[it.kind], it.sub].filter(Boolean).join(' · ');
+// Dünkü listeye göre değişim: sayı = kaç sıra oynadı, 'yeni' = listeye bugün girdi
+const moved = m => m == null || m === 0 ? null : m === 'yeni' ? h('small', { class: 'new' }, 'yeni')
+  : h('small', { class: m > 0 ? 'up' : 'down', 'aria-label': Math.abs(m) + (m > 0 ? ' sıra yükseldi' : ' sıra düştü') }, (m > 0 ? '▲' : '▼') + Math.abs(m));
 function row(it, onOpen, side, rank) {
-  const li = h('li', { class: 'row' + (it.type === 'youtube' ? '' : ' sq') }, rank && h('span', { class: 'rank' }, rank),
+  const li = h('li', { class: 'row' + (it.type === 'youtube' ? '' : ' sq') }, rank && h('span', { class: 'rank' }, String(rank), moved(it.move)),
     h('button', { class: 'open', onclick: onOpen }, thumb(it), h('span', {}, h('b', {}, it.title), h('span', { class: 'sub' }, about(it)))),
     side || h('button', { class: 'ib plus', onclick: () => picked && it.type === 'song' ? pick(it) : addTo([it]) }));
   li.item = it;
@@ -130,8 +133,15 @@ const playable = list => (it, i) => tile(it, () => play(list, i));
 function renderHome() {
   homeDay = today();
   const box = $('#shelves'), slot = () => h('div');
-  const recent = slot(), own = slot(), world = slot(), local = slot(), sp = slot(), mine = slot();
-  box.replaceChildren(recent, own, world, local, sp, mine);
+  const recent = slot(), own = slot(), yt = slot(), air = slot(), world = slot(), local = slot(), sp = slot(), mine = slot();
+  box.replaceChildren(recent, own, yt, world, local, air, sp, mine);
+  ytHome = yt; ytShelf(yt);
+  daily('air', () => radio({ countrycode: 'TR', limit: 60 })).then(list => {
+    list = list.slice(0, 20);
+    air.replaceChildren(shelf('Türkiye’nin en çok dinlenen radyoları', 'Ekran kapalıyken de çalar', [...list, null], (it, i) => it ? tile(it, () => play(list, i))
+      : h('li', {}, h('a', { class: 'tile', href: '#radyo' }, h('span', { class: 'flag c4' }, h('i', {}, icon('radio')), 'Bütün radyolar')))));
+    refreshRows();
+  }).catch(() => {});
 
   if (history30.length) { const list = history30.slice(0, 12); recent.replaceChildren(shelf('Kaldığın yerden', '', list, playable(list))); }
 
@@ -183,18 +193,18 @@ $('#mix').onclick = () => {
 /* ---------- 4. Listeler ---------- */
 let country = 'world', chartRun = 0;
 function openCountry(cc) { country = cc; location.hash === '#listeler' ? renderChart() : location.hash = 'listeler'; }
-async function renderChart() {
+async function renderChart(force) {
   const run = ++chartRun, c = COUNTRIES[country], head = $('#chartHead');
   $('#countries').replaceChildren(...Object.entries(COUNTRIES).map(([cc, x]) => h('button', { class: 'chip', 'aria-pressed': String(cc === country), onclick: () => openCountry(cc) }, x.name)));
   const on = $('#countries [aria-pressed=true]');
   $('#countries').scrollLeft = on.offsetLeft - $('#countries').offsetLeft - 40;
   $('#chart').replaceChildren();
   head.replaceChildren(h('p', {}, 'Liste yükleniyor…'));
-  const [data, yt] = await Promise.all([chart(country), ytList(country)]);
+  const [data, yt] = await Promise.all([chart(country, force === true), ytList(country)]);
   if (run !== chartRun) return;
   const date = data.updated && new Date(data.updated);
   head.replaceChildren(h('h2', {}, c.name), h('p', {}, data.songs.length
-    ? `${data.from}. Güncelleme: ${date.toLocaleDateString('tr', { day: 'numeric', month: 'long' })}.`
+    ? `${data.from}. ${data.late ? 'Bugünkü liste henüz gelmedi, son liste: ' : 'Son güncelleme: '}${date.toLocaleString('tr', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`
     : 'Şarkı sıralaması şu an alınamadı.' + (yt || data.sp ? ' Aşağıdaki resmî listeleri açabilirsin.' : ' Biraz sonra yeniden dene.')),
     h('div', { class: 'tools' }, yt && h('button', { class: 'btn strong', onclick: () => play([ytChartItem(country, yt)], 0) }, 'YouTube ilk 100’ü çal'),
       data.sp && h('button', { class: 'btn', onclick: () => play([spChartItem(country, data.sp)], 0) }, 'Spotify ilk 50’yi çal'),
@@ -203,7 +213,8 @@ async function renderChart() {
         const every = data.songs.every(s => picked.some(x => same(x, s)));
         picked = every ? picked.filter(x => !data.songs.some(s => same(x, s))) : [...picked, ...data.songs.filter(s => !picked.some(x => same(x, s)))];
         renderPick();
-      } }, 'Hepsini seç ya da bırak')));
+      } }, 'Hepsini seç ya da bırak'),
+      h('button', { class: 'btn', onclick: async e => { e.target.disabled = true; e.target.textContent = 'Denetleniyor…'; await renderChart(true); toast('Listeler yeniden denetlendi.'); } }, 'Yenile')));
   $('#chart').replaceChildren(...data.songs.map((s, i) => row(s, () => picked ? pick(s) : play(data.songs, i), null, i + 1)));
   renderPick();
 }
@@ -211,7 +222,6 @@ async function renderChart() {
 /* ---------- 5. Ara ---------- */
 let finding = 0;
 const IDEAS = {
-  'Türkiye radyoları': () => radio({ countrycode: 'TR' }), 'Almanya haber radyoları': () => radio({ countrycode: 'DE', tag: 'news' }),
   'Almanca sesli kitap': () => archive('collection:librivoxaudio AND language:(German OR ger OR deu)'),
   'İngilizce sesli kitap': () => archive('collection:librivoxaudio AND language:(English OR eng)'),
   'Konser kayıtları': () => archive('collection:etree'), 'Özgür albümler': () => archive('collection:netlabels')
@@ -250,9 +260,9 @@ function search(q) {
   const out = (name, base) => h('a', { class: 'btn', href: base + encodeURIComponent(q), target: '_blank', rel: 'noopener' }, `${name}’da ara`);
   const groups = [];
   if (spotify.on) groups.push(['Spotify', () => spotify.search(q)]);
-  if (ytKey()) groups.push(['YouTube', () => youtube(q, 15)]);
+  if (ytReady()) groups.push(['YouTube', () => youtube(q, 15)]);
   groups.push(['Tam şarkılar (Audius)', async () => (await audius('search', { query: q })).slice(0, 10)], ['Radyolar', async () => (await radio({ name: q, limit: 12 })).slice(0, 8)], ['Kitap ve albüm', () => archive(phrase(q), 8)]);
-  find(groups, h('div', { class: 'tools' }, !ytKey() && out('YouTube', 'https://www.youtube.com/results?search_query='), !spotify.on && out('Spotify', 'https://open.spotify.com/search/')));
+  find(groups, h('div', { class: 'tools' }, !ytReady() && out('YouTube', 'https://www.youtube.com/results?search_query='), !spotify.on && out('Spotify', 'https://open.spotify.com/search/')));
 }
 $('#findForm').onsubmit = e => { e.preventDefault(); const q = $('#q').value.trim(); if (q) { $('#q').blur(); search(q); } };
 
@@ -279,7 +289,8 @@ function renderLibrary() {
       list.length > 1 && h('button', { class: 'btn', onclick: () => play(visible().map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), 0) }, 'Karışık çal'),
       list.length > 1 && !$('#filter').value && h('button', { class: 'btn', 'aria-pressed': String(sorting), onclick: () => { sorting = !sorting; refreshRows(); } }, sorting ? 'Bitti' : 'Sırala'),
       h('a', { class: 'btn', href: '#listeler' }, 'Şarkı ekle'), h('button', { class: 'btn', onclick: () => editList(l.id) }, 'Adını değiştir')),
-    songs && !spotify.on && !ytKey() && h('p', {}, 'Bütün şarkıların tam ve kaliteli çalması için ', h('a', { href: '#ayarlar' }, 'Spotify Premium’unu bağla'), '. Bağlamazsan videosu bulunanlar YouTube’dan çalar, ötekiler atlanır.')].filter(Boolean) : []));
+    ytSend(l, list),
+    songs && !spotify.on && !ytReady() && h('p', {}, 'Bütün şarkıların tam ve kaliteli çalması için ', h('a', { href: '#ayarlar' }, 'Spotify Premium’unu ya da YouTube Music’i bağla'), '. Bağlamazsan videosu bulunanlar YouTube’dan çalar, ötekiler atlanır.')].filter(Boolean) : []));
   const move = (it, d) => {
     const o = listItems(l).map(i => i.id), a = o.indexOf(it.id), b = a + d;
     if (o[b] == null) return;
@@ -365,12 +376,127 @@ async function editList(id) {
 }
 $('#newList').onclick = () => editList();
 
+/* ---------- YouTube Music listeleri ---------- */
+const oops = e => toast(e && e.friendly || 'YouTube Music’e ulaşılamadı. Bağlantını kontrol edip yeniden dene.');
+let sending = false;
+// Çalma listesinin altındaki "YouTube Music'e gönder" bölümü
+function ytSend(l, list) {
+  if (!google1.linked || !list.some(i => i.type === 'song' || i.type === 'youtube')) return null;
+  const left = list.filter(i => (i.type === 'song' || i.type === 'youtube') && !(l.ytSent || []).includes(i.type === 'song' ? knownVideo(i) : i.ref)).length;
+  return h('div', { class: 'tools' }, (!l.ytId || left > 0) && h('button', { class: 'btn', disabled: sending, onclick: async e => {
+    const b = e.target;
+    sending = true; b.disabled = true;
+    try {
+      const { added, missed } = await sendList(l, listItems(l), (n, all) => { b.textContent = `Gönderiliyor ${n}/${all}`; });
+      toast(`${added} şarkı YouTube Music’e gönderildi.` + (missed.length ? ` ${missed.length} öğe orada bulunamadı.` : ''));
+      store.set('c.ytLists', null);
+    } catch (err) { oops(err); }
+    sending = false; refreshRows();
+  } }, l.ytId ? 'Yeni şarkıları YouTube Music’e gönder' : 'YouTube Music’e gönder'),
+    l.ytId && h('a', { class: 'btn', href: ytMusic(l.ytId), target: '_blank', rel: 'noopener' }, 'YouTube Music’te aç'));
+}
+const ytTile = p => h('li', {}, h('button', { class: 'tile', onclick: () => openRemote(p) },
+  h('span', { class: 'thumb t-youtube', 'aria-hidden': 'true' }, isHttps(p.img) ? h('img', { src: p.img, alt: '', loading: 'lazy' }) : p.title[0]), h('b', {}, p.title), h('small', {}, p.sub)));
+// Ana sayfa ve Kitaplık'taki raf: listeler günde bir okunur, sayfa açılışında izin istemez.
+async function ytShelf(box) {
+  if (!google1.linked) { box.replaceChildren(); return; }
+  const saved = store.get('c.ytLists');
+  if (!google1.valid && !(saved && saved.data)) {
+    box.replaceChildren(h('div', { class: 'offer' }, h('p', {}, 'YouTube Music bağlantısının süresi doldu.'), h('button', { class: 'btn strong', onclick: () => google1.need().then(showYt).catch(oops) }, 'Yenile')));
+    return;
+  }
+  try {
+    const list = google1.valid ? await daily('ytLists', myLists) : saved.data;
+    box.replaceChildren(shelf('YouTube Music listelerin', '', list, ytTile));
+  } catch (e) { box.replaceChildren(h('p', { class: 'note' }, e.friendly || 'YouTube Music listelerin şu an okunamadı.')); }
+}
+let ytHome;
+function showYt() { ytShelf($('#ytShelf')); if (ytHome) ytShelf(ytHome); }
+let remote = null;
+async function openRemote(p) {
+  remote = p;
+  location.hash = 'liste';
+  $('#remoteTitle').textContent = p.title;
+  $('#remoteList').replaceChildren();
+  $('#remoteHead').replaceChildren(h('p', {}, 'Liste yükleniyor…'));
+  try {
+    const key = 'yl.' + p.id, old = store.get('c.' + key);
+    if (!(old && old.day === today())) await google1.need();
+    const list = await daily(key, () => listVideos(p.id));
+    if (remote !== p) return;
+    $('#remoteHead').replaceChildren(h('p', {}, list.length + ' video'), h('div', { class: 'tools' }, list.length > 0 && h('button', { class: 'btn strong', onclick: () => play(list, 0) }, 'Çal'),
+      p.id !== 'LL' && h('a', { class: 'btn', href: ytMusic(p.id), target: '_blank', rel: 'noopener' }, 'YouTube Music’te aç'),
+      list.length > 0 && h('button', { class: 'btn', onclick: () => addTo(list) }, 'Çalma listeme ekle'),
+      h('button', { class: 'btn', onclick: () => { store.set('c.' + key, null); openRemote(p); } }, 'Yenile')));
+    $('#remoteList').replaceChildren(...list.map((it, i) => row(it, () => play(list, i))));
+    refreshRows();
+  } catch (e) { if (remote === p) $('#remoteHead').replaceChildren(h('p', {}, e.friendly || 'Liste şu an okunamadı.'), h('button', { class: 'btn strong', onclick: () => openRemote(p) }, 'Yeniden dene')); }
+}
+
+/* ---------- Radyo ---------- */
+const dial = { country: store.get('radioCountry', 'TR'), tag: 'Hepsi', q: '', page: 0, run: 0, list: [], seen: new Set() };
+let dialReady = false;
+function openDial() {
+  if (!dialReady) {
+    dialReady = true;
+    $('#radioCountry').value = dial.country;
+    radioCountries().then(all => {
+      const first = ['TR', 'DE'];
+      $('#radioCountry').replaceChildren(h('option', { value: '' }, 'Bütün dünya'), ...first.map(c => h('option', { value: c }, regionName(c))), ...all.filter(c => !first.includes(c[0])).map(c => h('option', { value: c[0] }, c[1])));
+      $('#radioCountry').value = dial.country;
+    }).catch(() => {});
+    tune();
+  }
+}
+function renderTags() {
+  $('#radioTags').replaceChildren(...Object.keys(RADIO_TAGS).map(k => h('button', { class: 'chip', 'aria-pressed': String(k === dial.tag), onclick: () => { dial.tag = k; tune(); } }, k)));
+}
+async function tune(next) {
+  const run = ++dial.run, msg = $('#radioMsg'), more = $('#radioMore');
+  if (!next) { dial.page = 0; dial.list = []; dial.seen = new Set(); $('#radioList').replaceChildren(); renderTags(); }
+  more.hidden = true;
+  msg.textContent = 'Kanallar aranıyor…';
+  try {
+    const base = { ...(dial.country && { countrycode: dial.country }), ...(dial.q && { name: dial.q }) };
+    let got, fresh;
+    do {                                       // yinelenen kayıtlar yüzünden boş kalan sayfayı atla
+      got = await radioPage(base, RADIO_TAGS[dial.tag], dial.page++);
+      if (run !== dial.run) return;
+      fresh = uniqueStations(got.list, dial.seen);
+    } while (!fresh.length && got.more);
+    const from = dial.list.length;
+    dial.list.push(...fresh);
+    $('#radioList').append(...fresh.map((it, i) => row(it, () => play(dial.list, from + i))));
+    msg.textContent = dial.list.length ? dial.list.length + ' kanal' + (got.more ? ' gösteriliyor, devamı var' : '') : 'Bu seçimde kanal bulunamadı. Başka bir tür ya da ülke dene.';
+    more.hidden = !got.more;
+    refreshRows();
+  } catch {
+    if (run !== dial.run) return;
+    dial.page = Math.max(0, dial.page - 1);
+    msg.textContent = 'Radyo rehberine ulaşılamadı. Biraz sonra yeniden dene.';
+    more.hidden = false;
+  }
+}
+$('#radioMore').onclick = () => tune(dial.list.length > 0);
+$('#radioCountry').onchange = e => { dial.country = e.target.value; store.set('radioCountry', dial.country); tune(); };
+let dialTimer;
+$('#radioQ').oninput = e => { clearTimeout(dialTimer); dialTimer = setTimeout(() => { dial.q = e.target.value.trim(); tune(); }, 450); };
+$('#radioForm').onsubmit = e => { e.preventDefault(); clearTimeout(dialTimer); dial.q = $('#radioQ').value.trim(); $('#radioQ').blur(); tune(); };
+
 /* ---------- 7. Ayarlar ---------- */
 let installer;
 function renderSettings() {
   $('#spOn').hidden = !spotify.on; $('#spOff').hidden = spotify.on;
   $('#redirect').textContent = spotify.redirect;
-  if (!$('#spId').value) $('#spId').value = store.get('spId', '');
+  if (!$('#spId').value) $('#spId').value = spotify.id;
+  $('#gOn').hidden = !google1.linked; $('#gOff').hidden = google1.linked;
+  $('#gState').textContent = google1.valid ? 'YouTube Music bağlı.' : 'Bağlantının süresi doldu. Yenilemek için düğmeye bas.';
+  $('#gRenew').hidden = google1.valid;
+  $('#gGo').hidden = !google1.id;
+  $('#gSteps').open = !google1.id;
+  if (!$('#gId').value) $('#gId').value = google1.id;
+  $('#gOrigin').textContent = location.origin; $('#gRedirect').textContent = spotify.redirect;
+  if (google1.id && !navigator.standalone) google1.load().catch(() => {});
   $('#ytApp').checked = !!store.get('ytApp');
   $('#ytKey').value = ytKey();
   const ua = navigator.userAgent, ios = isPhone && !/Android/.test(ua), safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(ua);
@@ -398,6 +524,19 @@ $('#spOut').onclick = () => {
   renderSettings(); renderHome();
 };
 $('#copyUri').onclick = () => navigator.clipboard.writeText(spotify.redirect).then(() => { $('#copyUri').textContent = 'Kopyalandı'; }).catch(() => { $('#copyUri').textContent = 'Elle seç'; });
+const gStart = async () => {
+  $('#gMsg').textContent = 'Google açılıyor…';
+  try { await google1.login(); store.set('c.ytLists', null); $('#gMsg').textContent = 'Bağlandı. Listelerin Kitaplık’ta ve ana sayfada.'; showYt(); renderSettings(); }
+  catch (e) { $('#gMsg').textContent = e.friendly || 'Google girişi tamamlanmadı. Client ID’yi ve adresleri kontrol et.'; }
+};
+$('#gGo').onclick = $('#gRenew').onclick = gStart;
+$('#gIn').onclick = () => {
+  const id = $('#gId').value.trim();
+  if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)) { $('#gMsg').textContent = 'Client ID “.apps.googleusercontent.com” ile biter. API anahtarını değil, istemci kimliğini yapıştır.'; return; }
+  store.set('gId', id);
+  gStart();
+};
+$('#gOut').onclick = () => { google1.logout(); $('#gMsg').textContent = 'YouTube Music bağlantısı kesildi.'; showYt(); renderSettings(); refreshRows(); };
 $('#ytApp').onchange = e => store.set('ytApp', e.target.checked || null);
 $('#saveKey').onclick = () => {
   const k = $('#ytKey').value.trim();
@@ -405,7 +544,7 @@ $('#saveKey').onclick = () => {
 };
 
 $('#export').onclick = async () => {
-  const data = { app: 'harman', lists: db.lists, items: db.items.filter(i => i.type !== 'file'), tastes, spId: store.get('spId', '') };
+  const data = { app: 'harman', lists: db.lists, items: db.items.filter(i => i.type !== 'file'), tastes, spId: spotify.id, gId: google1.id };
   const f = new File([JSON.stringify(data, null, 2)], 'harman-yedek.json', { type: 'application/json' });
   if (isPhone && navigator.canShare && navigator.canShare({ files: [f] })) {
     try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -429,7 +568,7 @@ $('#import').onchange = async e => {
       // Adres alanlarını doğrula: yedek dosyası elle değiştirilmiş olabilir.
       if (['radio', 'audio', 'soundcloud'].includes(i.type) && !isHttps(i.ref)) continue;
       const it = { type: i.type, kind: Object.hasOwn(KINDS, i.kind) || i.kind === 'video' ? i.kind : undefined, ref: i.ref, title: String(i.title || NAMES[i.type]), sub: text(i.sub),
-        img: link(i.img), url: link(i.url), preview: link(i.preview), cc: Object.hasOwn(COUNTRIES, i.cc) ? i.cc : undefined, video: !!i.video, untitled: !!i.untitled, id: uid(), lists: [].concat(i.lists || []).map(String) };
+        img: link(i.img), url: link(i.url), preview: link(i.preview), cc: Object.hasOwn(COUNTRIES, i.cc) ? i.cc : undefined, video: !!i.video, hls: i.hls ? 1 : undefined, uuid: text(i.uuid), untitled: !!i.untitled, id: uid(), lists: [].concat(i.lists || []).map(String) };
       const old = inLibrary(it);
       if (old) old.lists = [...new Set([...(old.lists || []), ...it.lists])];
       else { db.items.push(it); n++; }
@@ -438,21 +577,25 @@ $('#import').onchange = async e => {
     for (const l of added) db.lists.find(x => x.id === String(l.id)).order = [].concat(l.order || []).map(x => ids.get(String(x))).filter(Boolean);
     if (Array.isArray(d.tastes)) { tastes = d.tastes.filter(t => Object.hasOwn(TASTES, t)); store.set('tastes', tastes); renderTastes(); renderHome(); }
     if (/^[0-9a-f]{32}$/i.test(d.spId || '')) { store.set('spId', d.spId); renderSettings(); }
+    if (/^[\w-]+\.apps\.googleusercontent\.com$/.test(d.gId || '')) { store.set('gId', d.gId); renderSettings(); }
     save(); refreshRows();
     msg.textContent = `${n} yeni öğe eklendi.`;
   } catch { msg.textContent = 'Bu bir Harman yedeği değil.'; }
 };
 
 /* ---------- 8. Açılış ---------- */
-const VIEWS = ['ana', 'listeler', 'ara', 'kitaplik', 'ayarlar'];
+const VIEWS = ['ana', 'listeler', 'radyo', 'ara', 'kitaplik', 'ayarlar', 'liste'];
 function route() {
-  const id = VIEWS.find(x => '#' + x === location.hash) || 'ana';
+  let id = VIEWS.find(x => '#' + x === location.hash) || 'ana';
+  if (id === 'liste' && !remote) id = 'kitaplik';         // sayfa yenilendiyse açık liste yoktur
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== id; });
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   scrollTo(0, 0);
   renderPick();
   if (id === 'ayarlar') renderSettings();
   if (id === 'listeler') renderChart();
+  if (id === 'radyo') openDial();
+  if (id === 'kitaplik') ytShelf($('#ytShelf'));
   if (id === 'ana' && homeDay) renderHome();
 }
 addEventListener('hashchange', route);
@@ -460,6 +603,7 @@ addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   if (homeDay !== today()) { renderHome(); if (location.hash === '#listeler') renderChart(); }
+  else if (location.hash === '#listeler' && !picked && !(chartData && Date.now() - chartData.at < 36e5)) renderChart();
   if (spWaiting) { const f = spWaiting; spWaiting = null; setTimeout(f, 800); }
   if (player.mode === 'sp') spWatch();
 });
@@ -472,6 +616,12 @@ document.addEventListener('visibilitychange', () => {
   if (back) {
     try { await spotify.finish(p); $('#spMsg').textContent = 'Spotify bağlandı.'; }
     catch (e) { $('#spMsg').textContent = e.friendly || 'Spotify’a ulaşılamadı. Yeniden dene.'; }
+  }
+  const g = new URLSearchParams(location.hash.slice(1));      // iPhone'da Google girişinden dönüş
+  if (g.has('state') && (g.has('access_token') || g.has('error'))) {
+    history.replaceState(null, '', location.pathname + '#ayarlar');
+    try { google1.finish(g); $('#gMsg').textContent = 'Bağlandı. Listelerin Kitaplık’ta ve ana sayfada.'; }
+    catch (e) { $('#gMsg').textContent = e.friendly; }
   }
   renderTastes(); renderLibrary(); renderHome(); route();
   if (shared) { $('#q').value = shared; search(shared); }

@@ -32,6 +32,7 @@
   <symbol id="i-find" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m15.500 15.500 4 4"/></g></symbol>
   <symbol id="i-set" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/></g></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.500 12 5l8 6.500V19h-5.500v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8 17 4M4 8h16v11H4z"/><circle cx="9" cy="13.500" r="2.300"/><path d="M15 12h2.500M15 15.500h2.500"/></g></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M6 19v-6M12 19V5M18 19v-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -39,9 +40,10 @@
   <strong class="brand">Harman</strong>
   <a href="#ana"><svg><use href="#i-home"/></svg>Ana sayfa</a>
   <a href="#listeler"><svg><use href="#i-chart"/></svg>İlk 50</a>
+  <a href="#radyo"><svg><use href="#i-radio"/></svg>Radyo</a>
   <a href="#ara"><svg><use href="#i-find"/></svg>Ara</a>
   <a href="#kitaplik"><svg><use href="#i-lib"/></svg>Kitaplık</a>
-  <a href="#ayarlar"><svg><use href="#i-set"/></svg>Ayarlar</a>
+  <a class="wide-only" href="#ayarlar"><svg><use href="#i-set"/></svg>Ayarlar</a>
 </nav>
 
 <!-- Oynatıcı sahnesi: bölüm değişse de yerinde kalır, çalma kesilmez -->
@@ -68,7 +70,7 @@
 
 <main>
   <section id="ana" class="view">
-    <header class="hero">
+    <header class="hero"><a class="gear" href="#ayarlar" aria-label="Ayarlar"><svg><use href="#i-set"/></svg></a>
       <h1>Ne dinleyelim?</h1>
       <div id="tastes" class="chips wrap" role="group" aria-label="Sevdiğin türler"></div>
       <button id="mix" class="go big"><svg><use href="#i-play"/></svg>Karışık çal</button>
@@ -86,7 +88,7 @@
   </section>
 
   <section id="listeler" class="view" hidden>
-    <header class="hero slim">
+    <header class="hero slim"><a class="gear" href="#ayarlar" aria-label="Ayarlar"><svg><use href="#i-set"/></svg></a>
       <h1>Dünyanın listeleri</h1>
       <div id="countries" class="chips" role="group" aria-label="Ülke"></div>
     </header>
@@ -96,8 +98,35 @@
     </div>
   </section>
 
+  <section id="radyo" class="view" hidden>
+    <header class="hero slim"><a class="gear" href="#ayarlar" aria-label="Ayarlar"><svg><use href="#i-set"/></svg></a>
+      <h1>Radyo</h1>
+      <form id="radioForm">
+        <div class="field two">
+          <select id="radioCountry" aria-label="Ülke"><option value="">Bütün dünya</option><option value="TR">Türkiye</option><option value="DE">Almanya</option></select>
+          <input id="radioQ" type="search" aria-label="Radyo adı" placeholder="Radyo adı…" autocomplete="off">
+        </div>
+      </form>
+    </header>
+    <div class="body">
+      <div id="radioTags" class="chips" role="group" aria-label="Tür"></div>
+      <p id="radioMsg" role="status"></p>
+      <ul id="radioList" class="rows"></ul>
+      <button id="radioMore" class="btn strong" hidden>Daha fazla göster</button>
+    </div>
+  </section>
+
+  <!-- YouTube Music listesinin içi -->
+  <section id="liste" class="view" hidden>
+    <header class="hero slim"><a class="gear" href="#ayarlar" aria-label="Ayarlar"><svg><use href="#i-set"/></svg></a><h1 id="remoteTitle"></h1></header>
+    <div class="body">
+      <div id="remoteHead" class="charthead"></div>
+      <ul id="remoteList" class="rows"></ul>
+    </div>
+  </section>
+
   <section id="ara" class="view" hidden>
-    <header class="hero slim">
+    <header class="hero slim"><a class="gear" href="#ayarlar" aria-label="Ayarlar"><svg><use href="#i-set"/></svg></a>
       <h1>Ara</h1>
       <form id="findForm">
         <div class="field">
@@ -114,7 +143,7 @@
   </section>
 
   <section id="kitaplik" class="view" hidden>
-    <header class="hero slim"><h1>Kitaplık</h1></header>
+    <header class="hero slim"><a class="gear" href="#ayarlar" aria-label="Ayarlar"><svg><use href="#i-set"/></svg></a><h1>Kitaplık</h1></header>
     <div class="body">
       <div class="tools">
         <input id="filter" type="search" placeholder="Kitaplıkta ara" aria-label="Kitaplıkta ara">
@@ -123,6 +152,7 @@
         <button id="newList" class="btn">Yeni çalma listesi</button>
       </div>
       <p id="addMsg" role="status"></p>
+      <div id="ytShelf"></div>
       <div id="chips" class="chips"></div>
       <div id="listHead" class="charthead"></div>
       <ul id="library" class="rows"></ul>
@@ -135,7 +165,7 @@
   </section>
 
   <section id="ayarlar" class="view" hidden>
-    <header class="hero slim"><h1>Ayarlar</h1></header>
+    <header class="hero slim"><a class="gear" href="#ayarlar" aria-label="Ayarlar"><svg><use href="#i-set"/></svg></a><h1>Ayarlar</h1></header>
     <div class="body prose">
       <h2>Spotify Premium</h2>
       <div id="spOn" hidden>
@@ -158,9 +188,44 @@
       </div>
       <p id="spMsg" role="status"></p>
 
-      <h2>YouTube Premium</h2>
-      <p>YouTube, Premium üyeliğini başka uygulamalara bağlatmaz. Üyeysen bunu aç: seçtiğin video telefonda YouTube Music uygulamasında açılır, orada reklamsız ve ekran kapalıyken çalar.</p>
-      <label class="switch"><input id="ytApp" type="checkbox">Telefonda YouTube Music'te aç</label>
+      <h2>YouTube Music</h2>
+      <div id="gOn" hidden>
+        <p id="gState"></p>
+        <div class="tools"><button id="gRenew" class="btn strong">Bağlantıyı yenile</button><a class="btn" href="#kitaplik">Listelerimi aç</a><button id="gOut" class="btn">Bağlantıyı kes</button></div>
+      </div>
+      <div id="gOff">
+        <p>Bağlayınca YouTube Music listelerin burada görünür, Harman'da hazırladığın listeler de YouTube Music'e gider.</p>
+        <button id="gGo" class="btn strong" hidden>YouTube Music'i bağla</button>
+        <details id="gSteps">
+          <summary>İlk kurulum (bir kez, bilgisayardan)</summary>
+          <ol>
+            <li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud'da</a> Harman projesini seç, <b>YouTube Data API v3</b>'ü etkinleştir.</li>
+            <li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a>'da <b>Başlayın</b>'a bas. Ada Harman yaz, kitle olarak <b>Harici</b>'yi seç.</li>
+            <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Kitle</a> sayfasında <b>Test kullanıcıları</b>'na kendi Gmail adresini ekle.</li>
+            <li><a href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noopener">Yeni istemci</a> oluştur, tür <b>Web uygulaması</b>.
+              <br>JavaScript kaynağı: <span class="copy"><code id="gOrigin"></code></span>
+              Yönlendirme URI'si: <span class="copy"><code id="gRedirect"></code></span></li>
+            <li>Çıkan <b>İstemci kimliği</b>'ni (Client ID) buraya yapıştır:</li>
+          </ol>
+          <div class="field plain">
+            <input id="gId" type="text" autocomplete="off" spellcheck="false" aria-label="Google Client ID" placeholder="…apps.googleusercontent.com">
+            <button id="gIn" class="btn strong">Bağla</button>
+          </div>
+          <p class="note">Google “bu uygulama doğrulanmadı” derse: uygulama senin, <b>Gelişmiş</b>'ten devam edebilirsin.</p>
+        </details>
+      </div>
+      <p id="gMsg" role="status"></p>
+      <label class="switch"><input id="ytApp" type="checkbox">Premium üyesiyim: telefonda YouTube Music'te aç</label>
+      <p>Açıkken seçtiğin şarkı telefonda YouTube Music uygulamasında açılır, orada reklamsız ve ekran kapalıyken çalar.</p>
+      <details>
+        <summary>Hesap bağlamadan arama: API anahtarı (isteğe bağlı)</summary>
+        <p>Yalnızca YouTube'da arama yapar, listelerini göremez.</p>
+        <div class="field plain">
+          <input id="ytKey" type="password" autocomplete="off" aria-label="YouTube API anahtarı" placeholder="API anahtarı">
+          <button id="saveKey" class="btn">Kaydet</button>
+        </div>
+        <p id="keyMsg" role="status"></p>
+      </details>
 
       <h2>Bu cihaza kur</h2>
       <p id="installText"></p>
@@ -175,20 +240,12 @@
       </div>
       <p id="backupMsg" role="status"></p>
 
-      <h2>YouTube'da uygulama içinden arama</h2>
-      <p>İsteğe bağlıdır. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>'dan ücretsiz bir “YouTube Data API v3” anahtarı al ve anahtarı yalnızca bu sitenin adresiyle sınırla. Listelerdeki her şarkının videosunu da bulur.</p>
-      <div class="field plain">
-        <input id="ytKey" type="password" autocomplete="off" aria-label="YouTube API anahtarı" placeholder="API anahtarı">
-        <button id="saveKey" class="btn">Kaydet</button>
-      </div>
-      <p id="keyMsg" role="status"></p>
-
       <h2>Ses kalitesi</h2>
       <ul>
         <li><b>Spotify, telefon:</b> Spotify uygulamasında <b>Ayarlar → Ses kalitesi</b>'nden “Çok yüksek” ya da “Kayıpsız”ı seç. Harman o ayarla çalar.</li>
         <li><b>Spotify, bilgisayar:</b> Harman içinde 256 kb/sn çalar. Kayıpsız ses için bilgisayardaki Spotify uygulaması gerekir.</li>
         <li><b>YouTube:</b> kaliteyi YouTube bağlantı hızına göre kendisi seçer.</li>
-        <li><b>Radyo:</b> Harman en az 128 kb/sn yayınları öne alır.</li>
+        <li><b>Radyo:</b> her kanalın yanında kalitesi yazar. 128 kb/sn ve üstü iyi ses demektir.</li>
       </ul>
 
       <h2>Ekran kapalıyken ne çalar?</h2>
@@ -247,9 +304,11 @@
 <p id="toast" role="status" hidden></p>
 
 <audio id="audio" preload="none"></audio>
+<script src="ayar.js"></script>
 <script src="util.js"></script>
 <script src="sources.js"></script>
 <script src="spotify.js"></script>
+<script src="youtube.js"></script>
 <script src="player.js"></script>
 <script src="app.js"></script>
 </body>

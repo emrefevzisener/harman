@@ -21,9 +21,12 @@ const COUNTRIES = {
   mx: { name: 'Meksika', yt: 'PL4fGSI1pDJn6fko1AmNa_pdGPZr5ROFvd', en: 'Mexico' },
   jp: { name: 'Japonya', yt: 'PL4fGSI1pDJn4-UIb6RKHdxam-oAUULIGB', en: 'Japan' },
   kr: { name: 'Güney Kore', yt: 'PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m', en: 'South Korea' },
-  in: { name: 'Hindistan', yt: 'PL4fGSI1pDJn4pTWyM3t61lOyZ6_4jcNOw', en: 'India' }, za: { name: 'Güney Afrika' }
+  in: { name: 'Hindistan', yt: 'PL4fGSI1pDJn4pTWyM3t61lOyZ6_4jcNOw', en: 'India' }, za: { name: 'Güney Afrika' },
+  at: { name: 'Avusturya' }, ch: { name: 'İsviçre' }, be: { name: 'Belçika' }, pl: { name: 'Polonya' }, pt: { name: 'Portekiz' }, dk: { name: 'Danimarka' }, no: { name: 'Norveç' },
+  az: { name: 'Azerbaycan' }, ca: { name: 'Kanada' }, au: { name: 'Avustralya' }, ar: { name: 'Arjantin' }, co: { name: 'Kolombiya' },
+  eg: { name: 'Mısır' }, sa: { name: 'Suudi Arabistan' }, ng: { name: 'Nijerya' }, id: { name: 'Endonezya' }
 };
-const songItem = (s, cc) => ({ type: 'song', ref: String(s.id), title: s.n, sub: s.a, img: s.i, url: s.u, preview: s.p, cc });
+const songItem = (s, cc) => ({ type: 'song', ref: String(s.id), title: s.n, sub: s.a, img: s.i, url: s.u, preview: s.p, cc, move: s.m });
 
 // GitHub Pages adresinden depoyu bulur: kullanici.github.io/harman → raw…/kullanici/harman/veri/charts.json
 function dataURL() {
@@ -31,17 +34,17 @@ function dataURL() {
   if (!m) return 'charts.json';
   return `https://raw.githubusercontent.com/${m[1]}/${location.pathname.split('/')[1] || location.hostname}/veri/charts.json`;
 }
-let chartData;            // { day, promise }
-function charts() {
-  if (!chartData || chartData.day !== today()) chartData = { day: today(), promise: getJSON(dataURL(), 10000, { cache: 'no-cache' })
-    .then(d => { store.set('charts', d); return d; }).catch(() => { chartData = null; return store.get('charts'); }) };
+let chartData;            // { at, promise } — saatte bir yeniden bakılır, "Yenile" hemen sorar
+function charts(force) {
+  if (force || !chartData || Date.now() - chartData.at > 36e5) chartData = { at: Date.now(), promise: getJSON(dataURL() + (force ? '?t=' + Date.now() : ''), 10000, { cache: 'no-cache' })
+    .then(d => { if (!d || !d.lists) throw 0; store.set('charts', d); return d; }).catch(() => { chartData = null; return store.get('charts'); }) };
   return chartData.promise;
 }
-// Bir ülkenin listesi: { songs, updated, from, sp }
-async function chart(cc) {
-  const d = await charts(), l = d && d.lists && d.lists[cc], fresh = d && Date.now() - Date.parse(d.updated) < 3 * 864e5;
-  if (l && l.songs.length && fresh) return { songs: l.songs.map(s => songItem(s, cc)), updated: d.updated, sp: l.sp || COUNTRIES[cc].sp,
-    from: cc === 'world' ? `${d.countries} ülkenin Apple Music listesinden hesaplandı` : 'Apple Music’te en çok dinlenenler' };
+// Bir ülkenin listesi: { songs, updated, from, sp, late }
+async function chart(cc, force) {
+  const d = await charts(force), l = d && d.lists && d.lists[cc], at = l && (l.at || d.updated), age = l ? Date.now() - Date.parse(at) : Infinity;
+  if (l && l.songs.length && age < 4 * 864e5) return { songs: l.songs.map(s => songItem(s, cc)), updated: at, sp: l.sp || COUNTRIES[cc].sp, late: age > 36 * 36e5,
+    from: cc === 'world' ? `${d.countries} ülkenin listesinden hesaplandı` : 'Apple Music’te en çok dinlenenler' };
   const sp = l && l.sp || COUNTRIES[cc].sp;
   if (cc === 'world') return { songs: [], sp };
   // Yedek: iTunes'un herkese açık satış listesi (doğrudan tarayıcıdan okunabiliyor)
@@ -59,8 +62,6 @@ async function chart(cc) {
 }
 
 /* ---------- YouTube ---------- */
-const ytKey = () => store.get('ytKey', '');
-const ytAPI = (path, params) => getJSON(`https://www.googleapis.com/youtube/v3/${path}?` + new URLSearchParams({ ...params, key: ytKey() }));
 const youtubeItem = (id, title, sub) => ({ type: 'youtube', kind: 'video', ref: id, title: title || 'YouTube videosu', sub, untitled: !title,
   url: 'https://www.youtube.com/watch?v=' + id, img: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` });
 const plain = s => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent;   // &amp; gibi kodları çözer
@@ -90,6 +91,8 @@ async function ytList(cc) {
   const c = COUNTRIES[cc];
   if (!c.yt) return null;
   if (cc === 'world' || cc === 'tr') return c.yt;
+  const d = await charts();                    // günlük görev adını denetlediyse yeniden sorma
+  if (d && d.yt && cc in d.yt) return d.yt[cc];
   const known = store.get('ytok', {});
   if (known[cc] === c.yt) return c.yt;
   try {
@@ -117,30 +120,50 @@ function knownVideo(song) {
   const id = Object.keys(titles).find(k => sameSong(song, ...titles[k]));
   return id && remember(song, id);
 }
-async function searchVideo(song) {              // yalnızca anahtar varsa
+async function searchVideo(song) {              // YouTube hesabı ya da anahtarı varsa
   const got = await youtube(song.title + ' ' + song.sub, 5);
   const hit = got.find(v => sameSong(song, v.title, v.sub)) || got[0];
   return hit && remember(song, hit.ref);
 }
 
-/* ---------- Radyo ---------- */
-const RADIO = ['https://de1.api.radio-browser.info', 'https://fi1.api.radio-browser.info', 'https://all.api.radio-browser.info'];
-async function radio(params) {
-  const q = new URLSearchParams({ limit: 60, hidebroken: true, is_https: true, order: 'clickcount', reverse: true, ...params });
+/* ---------- Radyo (radio-browser.info: herkese açık dünya radyo rehberi) ---------- */
+const RADIO = ['de1', 'nl1', 'at1', 'all'].map(x => `https://${x}.api.radio-browser.info`);
+let radioServer = 0;                          // çalışan sunucuda kal
+async function radioAPI(path) {
   let err;
-  for (const server of RADIO) {
-    try {
-      const seen = new Set(), all = await getJSON(`${server}/json/stations/search?${q}`, 8000);
-      // Kaliteli yayınları seç (en az 128 kb/sn; bildirmeyenler kalır). Az sonuç kalıyorsa hepsini göster.
-      const good = all.filter(s => !s.bitrate || s.bitrate >= 128);
-      return (good.length >= 5 ? good : all)
-        .filter(s => isHttps(s.url_resolved) && !s.hls && !seen.has(s.url_resolved) && seen.add(s.url_resolved))
-        .map(s => ({ type: 'radio', ref: s.url_resolved, title: s.name.trim() || 'Adsız istasyon', sub: [s.country, s.bitrate && s.bitrate + ' kb/sn'].filter(Boolean).join(' · '),
-          img: isHttps(s.favicon) ? s.favicon : '', url: isHttps(s.homepage) ? s.homepage : '' }));
-    } catch (e) { err = e; }
+  for (let i = 0; i < RADIO.length; i++) {
+    const n = (radioServer + i) % RADIO.length;
+    try { const d = await getJSON(RADIO[n] + '/json/' + path, 9000); radioServer = n; return d; } catch (e) { err = e; }
   }
   throw err;
 }
+const station = s => ({ type: 'radio', ref: s.url_resolved, title: s.name.trim() || 'Adsız istasyon', sub: [s.country, s.bitrate > 0 && s.bitrate < 1000 && s.bitrate + ' kb/sn'].filter(Boolean).join(' · '),
+  img: isHttps(s.favicon) ? s.favicon : '', url: isHttps(s.homepage) ? s.homepage : '', hls: s.hls ? 1 : undefined, uuid: s.stationuuid, rate: s.bitrate, clicks: s.clickcount });
+const radioRaw = params => radioAPI('stations/search?' + new URLSearchParams({ limit: 60, hidebroken: true, is_https: true, order: 'clickcount', reverse: true, ...params }));
+// Aynı istasyon birkaç kez kayıtlı olabilir: aynı adresi ve aynı ülkedeki aynı adı bir kez göster.
+function uniqueStations(list, seen = new Set()) {
+  return list.filter(s => {
+    const name = norm(s.title) + '|' + (s.sub || '').split(' · ')[0];
+    if (!isHttps(s.ref) || seen.has(s.ref) || seen.has(name)) return false;
+    seen.add(s.ref); seen.add(name);
+    return true;
+  });
+}
+// Kısa öneriler için: kaliteli yayınlar (en az 128 kb/sn; bildirmeyenler kalır).
+async function radio(params) {
+  const all = uniqueStations((await radioRaw(params)).map(station)), good = all.filter(s => !s.rate || s.rate >= 128);
+  return good.length >= 5 ? good : all;
+}
+// Radyo bölümü için sayfa sayfa bütün kanallar. Türün birkaç adı olabilir (haber, news, nachrichten).
+async function radioPage(base, tags, page, size = 80) {
+  const got = await Promise.all((tags || ['']).map(tag => radioRaw({ ...base, ...(tag && { tag }), limit: size, offset: page * size })));
+  return { list: got.flat().map(station).sort((a, b) => b.clicks - a.clicks), more: got.some(g => g.length === size) };
+}
+const regionName = (() => { try { const d = new Intl.DisplayNames(['tr'], { type: 'region' }); return c => { try { return d.of(c); } catch { return c; } }; } catch { return c => c; } })();
+const radioCountries = () => daily('rc', async () => (await radioAPI('countrycodes')).filter(c => /^[A-Z]{2}$/.test(c.name) && c.stationcount > 2)
+  .map(c => [c.name, regionName(c.name)]).sort((a, b) => a[1].localeCompare(b[1], 'tr')));
+const RADIO_TAGS = { 'Hepsi': null, 'Pop': ['pop'], 'Haber': ['news', 'haber'], 'Türkü': ['türkü', 'halk', 'folk'], 'Arabesk': ['arabesk', 'fantezi'], 'Rock': ['rock'], 'Reggae': ['reggae'], 'Caz': ['jazz'],
+  'Klasik': ['classical'], 'Dans': ['dance', 'electronic'], 'Hip-hop': ['hip'], '80’ler ve 90’lar': ['80s', '90s'], 'Sakin': ['chillout', 'lounge', 'slow'], 'Spor': ['sport', 'spor'], 'Sohbet': ['talk', 'sohbet'], 'Dini': ['religio', 'dini', 'islam'], 'Çocuk': ['children', 'kids', 'çocuk'] };
 
 /* ---------- Audius: sanatçıların ücretsiz yayınladığı tam şarkılar ---------- */
 const audiusStream = id => `https://api.audius.co/v1/tracks/${encodeURIComponent(id)}/stream?app_name=HARMAN`;

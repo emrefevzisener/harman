@@ -3,6 +3,7 @@ name: Günlük listeler
 on:
   schedule:
     - cron: '23 3 * * *'      # her gün 06:23 (Türkiye)
+    - cron: '23 14 * * *'     # her gün 17:23, sabahki aksarsa yedek
   workflow_dispatch:          # Actions sekmesinden elle de çalıştırılabilir
   push:
     branches: [main]
@@ -28,9 +29,9 @@ jobs:
           URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git clone --quiet --depth 1 --branch main "$URL" kaynak
           mkdir veri
-          node kaynak/.github/gunluk.mjs veri/charts.json "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/veri/charts.json"
+          node kaynak/.github/gunluk.mjs veri/charts.json veri/durum.json "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/veri/charts.json"
           cd veri
           git init --quiet -b veri
-          git add charts.json
+          git add charts.json durum.json
           git -c user.name="gunluk-listeler" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Günlük listeler"
           git push --quiet --force "$URL" veri

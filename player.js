@@ -24,7 +24,7 @@ function leave() {
   player.yt = player.ytReady = null;
   if (player.media) { const m = player.media; player.media = null; m.pause(); m.removeAttribute('src'); m.load(); }
   if (player.mode === 'sp') { clearInterval(spTimer); spotify.api('PUT', '/me/player/pause').catch(() => {}); }
-  freeBlob();
+  freeBlob(); dropHls();
   player.tracks = [];
   player.mode = '';
   screen.replaceChildren();
@@ -55,7 +55,11 @@ async function play(queue, at, auto = false) {   // auto: sıra kendiliğinden i
 
 const PLAYERS = {
   // Ses öğesi kullananlar: play() çağrısı beklemesiz olmalı ki kilitli ekranda sıradaki parça başlayabilsin.
-  radio: it => playMedia(it.ref, { live: true }),
+  radio(it) {
+    // Rehber, dinlenen istasyonları sayıyor; sıralama bu sayede güncel kalıyor.
+    if (it.uuid) fetch(`${RADIO[radioServer]}/json/url/${encodeURIComponent(it.uuid)}`).catch(() => {});
+    return playMedia(it.ref, { live: true, hls: it.hls });
+  },
   audius: it => playMedia(audiusStream(it.ref)),
   audio: it => playMedia(it.ref, { video: it.video }),
   async file(it, alive) {
@@ -98,7 +102,7 @@ const PLAYERS = {
     if (spotify.on) { if (await spPlay(it, alive) !== false || !alive()) return; }
     let id = knownVideo(it);
     showNow();
-    if (!id && ytKey()) id = await searchVideo(it).catch(() => null);
+    if (!id && ytReady()) id = await searchVideo(it).catch(() => null);
     if (!alive()) return;
     if (!id) id = await findInChart(it, alive);
     if (!alive()) return;
@@ -302,10 +306,30 @@ async function spWatch() {
 const spDo = (method, path) => spotify.api(method, path).then(() => setTimeout(spWatch, 500)).catch(e => message(e.friendly || 'Spotify yanıt vermedi. Spotify uygulamasını açıp yeniden dene.'));
 
 /* ---------- Tarayıcının ses öğesi ---------- */
-function playMedia(src, { live, video } = {}) {
+// Parçalı (HLS) radyo yayınları: iPhone ve yeni tarayıcılar kendisi çalar, ötekiler için hls.js yüklenir.
+let hlsLoading;
+const loadHls = () => window.Hls ? Promise.resolve() : hlsLoading ||= new Promise((ok, no) => document.head.append(h('script', { src: 'hls.min.js', onload: ok, onerror: () => { hlsLoading = null; no(new Error('hls')); } })));
+function dropHls() { if (player.hls) { player.hls.destroy(); player.hls = null; } }
+async function playHls(src, m) {
+  const run = player.run;
+  await loadHls();
+  if (run !== player.run) return;
+  if (!Hls.isSupported()) throw fail('Bu tarayıcı bu yayın türünü desteklemiyor. Başka bir istasyon dene.');
+  const x = player.hls = new Hls();
+  x.on(Hls.Events.ERROR, (_, e) => {
+    if (!e.fatal || player.hls !== x) return;
+    dropHls(); setPlaying(false);
+    message('Bu istasyon tarayıcıda çalmaya izin vermiyor ya da yayında değil. Başka birini dene.');
+  });
+  x.loadSource(src); x.attachMedia(m);
+  return m.play();
+}
+
+function playMedia(src, { live, video, hls } = {}) {
   const it = now(), m = video ? h('video', { controls: true, playsinline: true }) : audio;
   if (player.mode !== 'media' || player.media !== m) { const t = player.tracks; leave(); player.tracks = t; }
   else if (player.blob !== src) freeBlob();
+  dropHls();
   player.mode = 'media'; player.media = m;
   m.onplay = () => { player.retry = 0; setPlaying(true); };
   m.onpause = () => setPlaying(false);
@@ -317,9 +341,11 @@ function playMedia(src, { live, video } = {}) {
     setPlaying(false);
     message(live ? 'Bu istasyon şu an yayında değil. Başka birini dene.' : 'Ses açılamadı ya da biçimi desteklenmiyor.');
   };
-  m.src = src;
+  const viaJs = hls && !m.canPlayType('application/vnd.apple.mpegurl');
+  if (viaJs) m.removeAttribute('src'); else m.src = src;
   m.playbackRate = m.defaultPlaybackRate = live ? 1 : +$('#rate').value;
-  const started = m.play().catch(e => {
+  const started = (viaJs ? playHls(src, m) : m.play()).catch(e => {
+    if (viaJs && e.name !== 'NotAllowedError' && e.name !== 'AbortError') { setPlaying(false); message(e.friendly || 'Bu istasyon açılamadı. Başka birini dene.'); }
     // Telefonlar dokunmadan başlatmayı engelleyebilir; bu bir hata değil.
     if (e.name === 'NotAllowedError') { setPlaying(false); message('Başlatmak için oynat düğmesine bas.'); }
   });

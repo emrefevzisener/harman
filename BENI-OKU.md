@@ -10,7 +10,7 @@ Android, iPhone, Windows ve Mac'e aynı adresten kurulur.
 3. **Actions** sekmesinde "Günlük listeler" görevini aç. Çalışmıyorsa **Run workflow** de.
 4. Adres: `https://KULLANICI-ADIN.github.io/harman/`
 
-Görev her sabah 06:23'te çalışır ve ülke listelerini `veri` dalına yazar. GitHub, uzun süre hareketsiz kalan depolarda zamanlanmış görevleri durdurabilir; o zaman Actions sekmesinden yeniden aç.
+Görev her gün 06:23 ve 17:23'te 32 ülkenin listesini indirir, denetler (eksik, eski ya da bozuk liste yayımlanmaz) ve `veri` dalına yazar. Denetim sonucu o daldaki `durum.json` dosyasındadır. GitHub, uzun süre hareketsiz kalan depolarda zamanlanmış görevleri durdurabilir; o zaman Actions sekmesinden yeniden aç.
 Görev hiç çalışmazsa uygulama yedek olarak iTunes satış listesini ve YouTube/Spotify'ın kendi listelerini gösterir.
 
 ## Bir şarkıya basınca ne olur?
@@ -27,6 +27,11 @@ Görev hiç çalışmazsa uygulama yedek olarak iTunes satış listesini ve YouT
 
 Listeni **Kitaplık**'ta çalar, karıştırır ve sıralarsın. Tek şarkı eklemek için yanındaki artı yeter.
 
+## YouTube Music'i bağlama
+
+Kurulum adımları uygulamada: **Ayarlar → YouTube Music → İlk kurulum**. Çıkan Client ID'yi `ayar.js` dosyasına yazarsan her cihazda yalnızca **Bağla** düğmesine basarsın.
+Google izni 1 saat geçerlidir; süresi dolunca **Yenile** yeter. Bir çalma listesini göndermek şarkı başına kota harcar, günde yaklaşık 190 şarkı gönderilebilir.
+
 ## Ekran kapalıyken
 
 - Çalar: radyo, Audius şarkıları, sesli kitaplar, kendi dosyaların, bağlı Spotify Premium (telefondaki Spotify uygulaması üzerinden).
@@ -34,7 +39,7 @@ Listeni **Kitaplık**'ta çalar, karıştırır ve sıralarsın. Tek şarkı ekl
 
 ## Dosyalar
 
-- `util.js` küçük araçlar, `sources.js` müzik kaynakları, `spotify.js` Premium bağlantısı, `player.js` oynatıcı, `app.js` ekranlar
+- `util.js` küçük araçlar, `sources.js` müzik kaynakları, `spotify.js` Spotify Premium, `youtube.js` YouTube Music bağlantısı, `ayar.js` Client ID'ler, `player.js` oynatıcı, `app.js` ekranlar
 - `.github/gunluk.mjs` günlük liste görevi, `sw.js` çevrimdışı açılış
 - Bilgisayarda deneme: `python -m http.server 8080`, sonra `http://localhost:8080`
-- Yazı tipi: Onest (SIL Open Font License 1.1)
+- Yazı tipi: Onest (SIL Open Font License 1.1) · Parçalı radyo yayınları: hls.js (Apache 2.0)
