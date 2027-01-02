@@ -1,0 +1,276 @@
+{
+ "zaman": "2027-01-02T19:30:37.834Z",
+ "ulkeler": {
+  "tr": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:38 +0000",
+   "birinci": "Kayıp Kalp – BLOK3"
+  },
+  "de": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:40 +0000",
+   "birinci": "Housewife – Tate McRae"
+  },
+  "us": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:43 +0000",
+   "birinci": "Choosin' Texas – Ella Langley"
+  },
+  "gb": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:45 +0000",
+   "birinci": "Babydoll – Jamie Miller"
+  },
+  "fr": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:47 +0000",
+   "birinci": "Dedans – L2B"
+  },
+  "it": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:49 +0000",
+   "birinci": "Victory Lap – Sfera Ebbasta, Shiva & Geolier"
+  },
+  "es": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:51 +0000",
+   "birinci": "BbY WOW – KAROL G, Judeline & rusowsky"
+  },
+  "nl": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:54 +0000",
+   "birinci": "Flower In A Hurricane – Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala"
+  },
+  "gr": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:56 +0000",
+   "birinci": "MASSARI – TOQUEL, FLY LO & Beyond"
+  },
+  "se": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:30:59 +0000",
+   "birinci": "Flower In A Hurricane – Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala"
+  },
+  "br": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:01 +0000",
+   "birinci": "Resenha 011 (feat. DLIMA7, Davi Motta, Iguzin, MC Davi, Gaab, Mc Dricka, MC Mari & Mc Lele JP) – DG e Batidão Stronda, MC Livinho, MC Jvila & Mc Don Juan"
+  },
+  "mx": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:04 +0000",
+   "birinci": "Es de Tejas – Fuerza Regida"
+  },
+  "jp": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:06 +0000",
+   "birinci": "Yes! 東京 (feat. SUPER★DRAGON, Sakurashimeji, ONE N' ONLY, BUDDiiS, ICEx & Lienel) – EBiDAN (恵比寿学園男子部), 超特急, M!LK & 原因は自分にある。"
+  },
+  "kr": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:08 +0000",
+   "birinci": "Love Options – 베스티"
+  },
+  "in": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:11 +0000",
+   "birinci": "Ashke – Karan Aujla & MXRCI"
+  },
+  "za": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:13 +0000",
+   "birinci": "Nayvee's Prayer – DJ Zinhle, Nayvee Womculo & Young Stunna"
+  },
+  "at": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:16 +0000",
+   "birinci": "Housewife – Tate McRae"
+  },
+  "ch": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:18 +0000",
+   "birinci": "Housewife – Tate McRae"
+  },
+  "be": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:21 +0000",
+   "birinci": "Dedans – L2B"
+  },
+  "pl": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:23 +0000",
+   "birinci": "Flower In A Hurricane – Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala"
+  },
+  "pt": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:26 +0000",
+   "birinci": "Vida Loka – Plutónio"
+  },
+  "dk": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:28 +0000",
+   "birinci": "Sindssygt År (feat. Benjamin Hav) – Tobias Rahim"
+  },
+  "no": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:31 +0000",
+   "birinci": "Flower In A Hurricane – Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala"
+  },
+  "az": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:33 +0000",
+   "birinci": "KULEK – Nuri Serinlendirici & Эллаи"
+  },
+  "ca": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:35 +0000",
+   "birinci": "Choosin' Texas – Ella Langley"
+  },
+  "au": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:37 +0000",
+   "birinci": "Man I Need – Olivia Dean"
+  },
+  "ar": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:40 +0000",
+   "birinci": "Vuelve – Anuel AA"
+  },
+  "co": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:42 +0000",
+   "birinci": "Tormentos – Rodolfo Aicardi"
+  },
+  "eg": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:44 +0000",
+   "birinci": "‎⁨هيفرد جناحه هقصقصه – Hamo El Morshedy"
+  },
+  "sa": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:47 +0000",
+   "birinci": "EL BADLA WEL FOSTAN – abulhawa"
+  },
+  "ng": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:49 +0000",
+   "birinci": "Korin (feat. Burna Boy) – Seyi Vibez"
+  },
+  "id": {
+   "tamam": true,
+   "sarki": 50,
+   "onizleme": 50,
+   "kaynak": "Sat, 2 Jan 2027 19:31:51 +0000",
+   "birinci": "Stuck – LANY"
+  }
+ },
+ "spotify": {
+  "tr": "tamam",
+  "world": "tamam",
+  "de": "tamam",
+  "us": "tamam",
+  "gb": "tamam",
+  "fr": "tamam",
+  "it": "tamam",
+  "es": "tamam",
+  "nl": "tamam",
+  "gr": "tamam",
+  "br": "tamam",
+  "mx": "tamam",
+  "jp": "tamam"
+ },
+ "youtube": {
+  "world": "tamam",
+  "tr": "tamam",
+  "de": "tamam",
+  "us": "tamam",
+  "gb": "tamam",
+  "fr": "tamam",
+  "it": "ad tutmadı: Top 100 Music Videos Italy",
+  "es": "tamam",
+  "br": "tamam",
+  "mx": "tamam",
+  "jp": "tamam",
+  "kr": "tamam",
+  "in": "tamam"
+ },
+ "radyo": {
+  "de1": {
+   "turkiye": 805,
+   "almanya": 13585,
+   "turkiyeHls": 194
+  },
+  "at1": {
+   "turkiye": 805,
+   "almanya": 13585,
+   "turkiyeHls": 194
+  },
+  "all": {
+   "turkiye": 805,
+   "almanya": 13585,
+   "turkiyeHls": 194
+  }
+ }
+}
